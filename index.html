@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title> FRH****Simulation de Financement******</title>
+  <style>
+    html, body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background-color: #f4f1ec;
+      color: #333;
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2f6e4f;
+      margin: 0 0 10px 0;
+      letter-spacing: 0.2px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .btn-option {
+      flex: 1 1 45%;
+      padding: 12px;
+      background-color: #a5d6a7;
+      color: #000;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 15px;
+      text-align: center;
+      transition: transform 0.16s ease, filter 0.2s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .btn-option:hover {
+      transform: translateY(-1px);
+      filter: brightness(0.98);
+    }
+
+    .btn-option:active {
+      transform: translateY(0px) scale(0.99);
+    }
+
+    .btn-option.selected {
+      background-color: #7fbe8f;
+      font-weight: 700;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.10);
+    }
+
+    #hint {
+      font-size: 13px;
+      color: #6b5f55;
+      margin: 2px 0 0 0;
+    }
+
+    /* RS discret */
+    .discount-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 2px 0 4px 0;
+    }
+
+    .btn-discount {
+      appearance: none;
+      border: 1px solid #cfc7bd;
+      background: rgba(255, 255, 255, 0.7);
+      color: #3d3d3d;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-discount:hover {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: #bdb3a9;
+      transform: translateY(-1px);
+    }
+
+    .btn-discount:active {
+      transform: translateY(0px);
+    }
+
+    .btn-discount[disabled] {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-discount.active {
+      background: rgba(127, 190, 143, 0.18);
+      border-color: #7fbe8f;
+      color: #2f6e4f;
+      font-weight: 600;
+    }
+
+    .muted {
+      color: #7b6f65;
+      font-size: 13px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px;
+      font-size: 15px;
+      margin-top: 4px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      border: 1px solid #cfc7bd;
+      background: #fff;
+    }
+
+    input[readonly] {
+      background: #f8f6f2;
+      color: #2f2f2f;
+    }
+
+    .two-col {
+      display: flex;
+      gap: 10px;
+    }
+
+    .two-col > div {
+      flex: 1;
+    }
+
+    @media (max-width: 520px) {
+      .two-col { flex-direction: column; gap: 0; }
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+
+    #resultat {
+      background-color: #fff;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #cfc7bd;
+      font-size: 14px;
+      overflow-y: auto;
+      max-height: 34vh;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+
+    th, td {
+      padding: 7px;
+      border: 1px solid #bbb;
+      text-align: center;
+    }
+
+    th {
+      background-color: #d9e6dc;
+      font-weight: 700;
+    }
+
+    tr.max td {
+      background: rgba(127, 190, 143, 0.14);
+      font-weight: 700;
+    }
+
+    .kv {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #cfc7bd;
+      background: #fbfaf7;
+      font-size: 13px;
+      color: #4a4038;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #7fbe8f;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>FRH * Simulation de Financement *</h2>
+
+    <div class="btn-group">
+      <button class="btn-option" type="button" data-id="3_nobat">3 kWc sans batterie</button>
+      <button class="btn-option" type="button" data-id="3_bat">3 kWc avec batterie</button>
+      <button class="btn-option" type="button" data-id="6_nobat">6 kWc sans batterie</button>
+      <button class="btn-option" type="button" data-id="6_bat">6 kWc avec batterie</button>
+      <button class="btn-option" type="button" data-id="9_nobat">9 kWc sans batterie</button>
+      <button class="btn-option" type="button" data-id="9_bat">9 kWc avec batterie</button>
+    </div>
+
+    <div id="hint">Mensualités issues de la grille Sofider. La prime est affichée à titre informatif et n'entre pas dans le calcul.</div>
+
+    <div class="discount-row">
+      <button id="btnRemise" class="btn-discount" type="button" disabled>RS</button>
+      <div id="remiseInfo" class="muted"></div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <label for="montant">Montant de l'emprunt (€) :</label>
+        <input type="text" id="montant" readonly />
+      </div>
+      <div>
+        <label for="prime">Prime (€) (mémoire) :</label>
+        <input type="text" id="prime" readonly />
+      </div>
+    </div>
+
+    <label>Date de naissance :</label>
+    <div class="row">
+      <select id="jour"></select>
+      <select id="moisElem"></select>
+      <select id="annee"></select>
+    </div>
+
+    <div id="resultat"><span class="muted">En attente de sélection…</span></div>
+  </div>
+
+  <script>
+    // === Grille Sofider (source : sofider.xlsx) ===
+    // Aucune interpolation : on affiche exactement les valeurs de la grille.
+    const INSTALLATIONS = {
+      "3_nobat": {
+        label: "3 kWc sans batterie",
+        kwc: 3,
+        battery: 0,
+        prime: 5190,
+        baseAmount: 11900,
+        remiseAmount: 10900,
+        paymentsBase: {180: 117.21, 144: 132.65, 120: 148.47, 96: 172.56, 60: 245.98},
+        paymentsRemise: {180: 107.35, 144: 121.50, 120: 135.99, 96: 158.06, 60: 225.31}
+      },
+      "6_nobat": {
+        label: "6 kWc sans batterie",
+        kwc: 6,
+        battery: 0,
+        prime: 6300,
+        baseAmount: 16900,
+        remiseAmount: 15900,
+        paymentsBase: {180: 166.45, 144: 188.39, 120: 210.84, 96: 245.06, 60: 349.33},
+        paymentsRemise: {180: 156.61, 144: 177.25, 120: 198.37, 96: 230.57, 60: 328.67}
+      },
+      "9_nobat": {
+        label: "9 kWc sans batterie",
+        kwc: 9,
+        battery: 0,
+        prime: 9450,
+        baseAmount: 19900,
+        remiseAmount: 18900,
+        paymentsBase: {180: 196.00, 144: 221.83, 120: 248.27, 96: 288.56, 60: 411.35},
+        paymentsRemise: {180: 186.15, 144: 210.69, 120: 235.80, 96: 274.07, 60: 390.68}
+      },
+      "3_bat": {
+        label: "3 kWc avec batterie",
+        kwc: 3,
+        battery: 1,
+        prime: 5190,
+        baseAmount: 13900,
+        remiseAmount: 11900,
+        paymentsBase: {180: 136.90, 144: 154.95, 120: 160.68, 96: 201.56, 60: 287.32},
+        paymentsRemise: {180: 117.21, 144: 132.65, 120: 148.47, 96: 172.56, 60: 245.98}
+      },
+      "6_bat": {
+        label: "6 kWc avec batterie",
+        kwc: 6,
+        battery: 1,
+        prime: 6300,
+        baseAmount: 19900,
+        remiseAmount: 17900,
+        paymentsBase: {180: 196.00, 144: 221.83, 120: 248.27, 96: 288.56, 60: 411.35},
+        paymentsRemise: {180: 176.30, 144: 199.54, 120: 223.32, 96: 259.56, 60: 370.01}
+      },
+      "9_bat": {
+        label: "9 kWc avec batterie",
+        kwc: 9,
+        battery: 1,
+        prime: 9450,
+        baseAmount: 23900,
+        remiseAmount: 21900,
+        paymentsBase: {180: 235.40, 144: 266.42, 120: 298.18, 96: 346.57, 60: 494.03},
+        paymentsRemise: {180: 215.70, 144: 244.13, 120: 273.23, 96: 317.57, 60: 452.69}
+      }
+    };
+
+    const jours = document.getElementById("jour");
+    const moisElem = document.getElementById("moisElem");
+    const annees = document.getElementById("annee");
+    const montantEl = document.getElementById("montant");
+    const primeEl = document.getElementById("prime");
+    const resultatEl = document.getElementById("resultat");
+    const btnRemise = document.getElementById("btnRemise");
+    const remiseInfo = document.getElementById("remiseInfo");
+
+    let selectedId = null;
+    let remiseActive = false;
+
+    // Remplir les listes
+    for (let i = 1; i <= 31; i++) jours.innerHTML += `<option value="${i}">${i}</option>`;
+    const moisNoms = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+    moisNoms.forEach((nom, index) => { moisElem.innerHTML += `<option value="${index}">${nom}</option>`; });
+    const thisYear = new Date().getFullYear();
+    for (let y = thisYear - 18; y >= 1920; y--) annees.innerHTML += `<option value="${y}">${y}</option>`;
+
+    function money(n) {
+      // format FR, sans centimes pour les montants
+      const v = typeof n === 'number' ? n : Number(n);
+      return v.toLocaleString('fr-FR', { maximumFractionDigits: 0 });
+    }
+
+    function money2(n) {
+      const v = typeof n === 'number' ? n : Number(n);
+      return v.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function ajouterMois(date, mois) {
+      const d = new Date(date);
+      d.setMonth(d.getMonth() + mois);
+      return d;
+    }
+
+    function getNaissanceFromSelects() {
+      const j = parseInt(jours.value);
+      const m = parseInt(moisElem.value);
+      const a = parseInt(annees.value);
+      if (Number.isNaN(j) || Number.isNaN(m) || Number.isNaN(a)) return null;
+      return new Date(a, m, j);
+    }
+
+    function getRemiseAmountForCurrent() {
+      if (!selectedId) return 0;
+      const inst = INSTALLATIONS[selectedId];
+      // Par construction, la grille a déjà les montants avec remise.
+      return inst.baseAmount - inst.remiseAmount;
+    }
+
+    function updateRemiseUI() {
+      if (!selectedId) {
+        btnRemise.disabled = true;
+        btnRemise.classList.remove('active');
+        btnRemise.textContent = 'RS';
+        remiseInfo.textContent = '';
+        return;
+      }
+      const r = getRemiseAmountForCurrent();
+      btnRemise.disabled = false;
+      btnRemise.textContent = remiseActive ? 'RS appliquée' : 'RS';
+      btnRemise.classList.toggle('active', remiseActive);
+      remiseInfo.textContent = r > 0 ? (remiseActive ? `-${money(r)}€ appliquée` : `-${money(r)}€`) : '';
+    }
+
+    function updateDisplayedAmounts() {
+      if (!selectedId) {
+        montantEl.value = '';
+        primeEl.value = '';
+        return;
+      }
+      const inst = INSTALLATIONS[selectedId];
+      const amt = remiseActive ? inst.remiseAmount : inst.baseAmount;
+      montantEl.value = `${money(amt)} €`;
+      primeEl.value = `${money(inst.prime)} €`;
+    }
+
+    // debounce
+    let timer = null;
+    function scheduleCalc() {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(() => { timer = null; calculer(); }, 120);
+    }
+
+    // --- sélection installation ---
+    document.querySelectorAll('.btn-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // reset RS à chaque changement d'installation
+        remiseActive = false;
+
+        document.querySelectorAll('.btn-option').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+
+        selectedId = btn.getAttribute('data-id');
+
+        updateRemiseUI();
+        updateDisplayedAmounts();
+        scheduleCalc();
+      });
+    });
+
+    // --- bouton RS ---
+    btnRemise.addEventListener('click', () => {
+      if (!selectedId) return;
+      remiseActive = !remiseActive;
+      updateRemiseUI();
+      updateDisplayedAmounts();
+      scheduleCalc();
+    });
+
+    // Auto-calcul quand on change la date
+    [jours, moisElem, annees].forEach(el => el.addEventListener('change', scheduleCalc));
+
+    function calculer() {
+      const naissance = getNaissanceFromSelects();
+      if (!naissance || !selectedId) {
+        resultatEl.innerHTML = '<span class="muted">En attente de sélection…</span>';
+        return;
+      }
+
+      const inst = INSTALLATIONS[selectedId];
+      const amt = remiseActive ? inst.remiseAmount : inst.baseAmount;
+      const payments = remiseActive ? inst.paymentsRemise : inst.paymentsBase;
+
+      // règle d'âge : financement commence 3 mois après la signature (aujourd'hui)
+      const today = new Date();
+      const debutPret = ajouterMois(today, 3);
+      const dateLimite = new Date(naissance);
+      dateLimite.setFullYear(dateLimite.getFullYear() + 81);
+
+      const durations = Object.keys(payments).map(n => parseInt(n, 10)).sort((a,b)=>b-a);
+
+      // Filtrer les durées éligibles
+      const eligible = [];
+      for (const d of durations) {
+        const fin = ajouterMois(debutPret, d);
+        if (fin <= dateLimite) {
+          eligible.push({ duree: d, mensualite: payments[d] });
+        }
+      }
+
+      let html = `<div class="kv">`;
+      html += `<span class="pill"><span class="dot"></span>${inst.label}</span>`;
+      html += `<span class="pill">Montant : <strong>${money(amt)}€</strong>${remiseActive ? ' <span class="muted">(RS)</span>' : ''}</span>`;
+      html += `<span class="pill">Prime : <strong>${money(inst.prime)}€</strong> <span class="muted">(mémoire)</span></span>`;
+      html += `</div>`;
+
+      html += `<p style="margin:8px 0 0 0"><strong>Début financement :</strong> ${debutPret.toLocaleDateString('fr-FR')}</p>`;
+      html += `<p style="margin:4px 0 0 0"><strong>Âge limite :</strong> ${dateLimite.toLocaleDateString('fr-FR')}</p>`;
+
+      if (eligible.length === 0) {
+        html += `<p class="muted" style="margin-top:10px">Aucune durée n'est éligible avec la contrainte d'âge.</p>`;
+        resultatEl.innerHTML = html;
+        return;
+      }
+
+      // Durée maximale = la plus grande durée éligible
+      const maxDuree = Math.max(...eligible.map(e => e.duree));
+
+      html += `<table><tr><th>Durée (mois)</th><th>Mensualité (€)</th></tr>`;
+      for (const e of eligible) {
+        const cls = e.duree === maxDuree ? ' class="max"' : '';
+        html += `<tr${cls}><td>${e.duree}</td><td>${money2(e.mensualite)} €</td></tr>`;
+      }
+      html += `</table>`;
+
+      resultatEl.innerHTML = html;
+      resultatEl.animate([
+        { transform: 'translateY(4px)', opacity: 0.0 },
+        { transform: 'translateY(0px)', opacity: 1.0 }
+      ], { duration: 220, easing: 'ease-out' });
+    }
+
+    // --- mini tests (console) ---
+    (function runSelfTests() {
+      try {
+        // RS discount must match table deltas
+        console.assert(INSTALLATIONS['3_nobat'].baseAmount - INSTALLATIONS['3_nobat'].remiseAmount === 1000, 'Delta 3_nobat');
+        console.assert(INSTALLATIONS['6_nobat'].baseAmount - INSTALLATIONS['6_nobat'].remiseAmount === 1000, 'Delta 6_nobat');
+        console.assert(INSTALLATIONS['9_nobat'].baseAmount - INSTALLATIONS['9_nobat'].remiseAmount === 1000, 'Delta 9_nobat');
+        console.assert(INSTALLATIONS['3_bat'].baseAmount - INSTALLATIONS['3_bat'].remiseAmount === 2000, 'Delta 3_bat');
+        console.assert(INSTALLATIONS['6_bat'].baseAmount - INSTALLATIONS['6_bat'].remiseAmount === 2000, 'Delta 6_bat');
+        console.assert(INSTALLATIONS['9_bat'].baseAmount - INSTALLATIONS['9_bat'].remiseAmount === 2000, 'Delta 9_bat');
+
+        // Basic payment presence
+        console.assert(typeof INSTALLATIONS['6_bat'].paymentsBase[180] === 'number', 'Payment exists 6_bat 180');
+        console.assert(typeof INSTALLATIONS['6_bat'].paymentsRemise[60] === 'number', 'Payment exists 6_bat RS 60');
+      } catch (e) {
+        console.warn('Self-tests skipped:', e);
+      }
+    })();
+
+    // état initial
+    updateRemiseUI();
+  </script>
+</body>
+</html>
